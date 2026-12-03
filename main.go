@@ -1,45 +1,46 @@
 package main
 
 import (
-"context"
-"embed"
-"os"
-
-"github.com/wailsapp/wails/v2"
-"github.com/wailsapp/wails/v2/pkg/options"
-"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"fmt"
+	"os"
 )
 
-//go:embed all:frontend
-var assets embed.FS
-
 func main() {
-// 如果命令行带了 send / receive 参数，保持原有纯 CLI 行为
-if len(os.Args) >= 2 {
-runCLI()
-return
+	if len(os.Args) < 2 {
+		printUsage()
+		os.Exit(1)
+	}
+
+	cmd := os.Args[1]
+	switch cmd {
+	case "send", "s":
+		if len(os.Args) < 3 {
+			fmt.Println("错误: 请指定要发送的文件或文件夹路径")
+			fmt.Println("用法: fastdrop send <文件或目录路径>")
+			os.Exit(1)
+		}
+		if err := runSend(os.Args[2]); err != nil {
+			fmt.Fprintf(os.Stderr, "发送失败: %v\n", err)
+			os.Exit(1)
+		}
+	case "receive", "r":
+		saveDir := "."
+		if len(os.Args) >= 3 {
+			saveDir = os.Args[2]
+		}
+		if err := runReceive(saveDir); err != nil {
+			fmt.Fprintf(os.Stderr, "接收失败: %v\n", err)
+			os.Exit(1)
+		}
+	default:
+		printUsage()
+		os.Exit(1)
+	}
 }
 
-// 无参数双击启动时，打开原生桌面 GUI 窗口
-app := NewApp()
-err := wails.Run(&options.App{
-Title:     "FastDrop 局域网快传",
-Width:     460,
-Height:    640,
-MinWidth:  420,
-MinHeight: 580,
-AssetServer: &assetserver.Options{
-Assets: assets,
-},
-OnStartup: app.startup,
-OnShutdown: func(_ context.Context) {
-app.StopService()
-},
-Bind: []interface{}{
-app,
-},
-})
-if err != nil {
-println("Error:", err.Error())
-}
+func printUsage() {
+	fmt.Println("FastDrop - 跨平台局域网极速快传工具")
+	fmt.Println("\n用法:")
+	fmt.Println("  fastdrop send <文件/目录>    生成二维码和链接发送文件")
+	fmt.Println("  fastdrop receive [保存目录]  启动网页接收端（默认当前目录）")
 }
