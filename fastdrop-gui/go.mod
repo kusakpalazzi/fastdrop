@@ -3,6 +3,7 @@ module fastdrop-gui
 go 1.26.0
 
 require (
+	github.com/kusakpalazzi/fastdrop/core v1.0.0
 	github.com/wailsapp/wails/v2 v2.17.1
 	rsc.io/qr v0.2.0
 )

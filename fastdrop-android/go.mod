@@ -4,6 +4,7 @@ go 1.26.0
 
 require (
 	fyne.io/fyne/v2 v2.8.3
+	github.com/kusakpalazzi/fastdrop/core v1.0.0
 	rsc.io/qr v0.2.0
 )
 

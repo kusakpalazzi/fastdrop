@@ -4,3 +4,7 @@ frontend/dist/
 *.exe
 
 downloads/
+
+*.apk
+*.idsig
+
