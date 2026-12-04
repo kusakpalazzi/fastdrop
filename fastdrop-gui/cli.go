@@ -1,6 +1,7 @@
-﻿package main
+package main
 
 import (
+	"github.com/kusakpalazzi/fastdrop/core"
 	"fmt"
 	"os"
 )
@@ -14,7 +15,7 @@ func runCLI() {
 			fmt.Println("用法: fastdrop send <文件或目录1> [文件或目录2 ...]")
 			os.Exit(1)
 		}
-		if err := runSend(os.Args[2:]); err != nil {
+		if err := core.RunSend(os.Args[2:]); err != nil {
 			fmt.Fprintf(os.Stderr, "发送失败: %v\n", err)
 			os.Exit(1)
 		}
@@ -23,7 +24,7 @@ func runCLI() {
 		if len(os.Args) >= 3 {
 			saveDir = os.Args[2]
 		}
-		if err := runReceive(saveDir); err != nil {
+		if err := core.RunReceive(saveDir); err != nil {
 			fmt.Fprintf(os.Stderr, "接收失败: %v\n", err)
 			os.Exit(1)
 		}

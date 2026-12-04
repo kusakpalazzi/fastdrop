@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/kusakpalazzi/fastdrop/core"
 	"bytes"
 	"context"
 	"encoding/base64"
@@ -78,7 +79,7 @@ func (a *App) InspectPaths(paths []string) []FileItemInfo {
 		if err != nil {
 			continue
 		}
-		sizeStr := formatBytes(info.Size())
+		sizeStr := core.FormatBytes(info.Size())
 		if info.IsDir() {
 			sizeStr = "文件夹"
 		}
@@ -110,7 +111,7 @@ func (a *App) StartSend(targetPaths []string) (*ServiceInfo, error) {
 		return nil, fmt.Errorf("请至少添加一个要发送的文件或文件夹")
 	}
 
-	ip, err := getLocalIP()
+	ip, err := core.GetLocalIP()
 	if err != nil {
 		return nil, err
 	}
@@ -120,10 +121,10 @@ func (a *App) StartSend(targetPaths []string) (*ServiceInfo, error) {
 	}
 
 	port := listener.Addr().(*net.TCPAddr).Port
-	token := generateToken(4)
+	token := core.GenerateToken(4)
 	pageURL := fmt.Sprintf("http://%s:%d/%s", ip, port, token)
 
-	mux, err := buildMultiSendMux(token, targetPaths, func(status string) {
+	mux, err := core.BuildMultiSendMux(token, targetPaths, func(status string) {
 		runtime.EventsEmit(a.ctx, "transfer-log", status)
 	})
 	if err != nil {
@@ -163,7 +164,7 @@ func (a *App) StartReceive(saveDir string) (*ServiceInfo, error) {
 		return nil, err
 	}
 
-	ip, err := getLocalIP()
+	ip, err := core.GetLocalIP()
 	if err != nil {
 		return nil, err
 	}
@@ -173,11 +174,11 @@ func (a *App) StartReceive(saveDir string) (*ServiceInfo, error) {
 	}
 
 	port := listener.Addr().(*net.TCPAddr).Port
-	token := generateToken(4)
+	token := core.GenerateToken(4)
 	basePath := "/" + token
 	receiveURL := fmt.Sprintf("http://%s:%d%s", ip, port, basePath)
 
-	mux := buildReceiveMux(basePath, saveDir, func(status string) {
+	mux := core.BuildReceiveMux(basePath, saveDir, func(status string) {
 		runtime.EventsEmit(a.ctx, "transfer-log", status)
 	})
 

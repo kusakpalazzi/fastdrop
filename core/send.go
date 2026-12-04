@@ -1,4 +1,4 @@
-﻿package main
+package core
 
 import (
 	"archive/zip"
@@ -31,7 +31,7 @@ type downloadPageData struct {
 	ZipAllHref string
 }
 
-func buildMultiSendMux(token string, targetPaths []string, onLog func(string)) (*http.ServeMux, error) {
+func BuildMultiSendMux(token string, targetPaths []string, onLog func(string)) (*http.ServeMux, error) {
 	type targetEntry struct {
 		path         string
 		downloadName string
@@ -79,7 +79,7 @@ func buildMultiSendMux(token string, targetPaths []string, onLog func(string)) (
 		itemRoute := fmt.Sprintf("/%s/item/%d/%s", token, i, item.downloadName)
 		itemHref := fmt.Sprintf("/%s/item/%d/%s", token, i, url.PathEscape(item.downloadName))
 
-		sizeLabel := formatBytes(item.info.Size())
+		sizeLabel := FormatBytes(item.info.Size())
 		if item.isDir {
 			sizeLabel = "文件夹（自动打包为 ZIP）"
 		}
@@ -173,8 +173,8 @@ func buildMultiSendMux(token string, targetPaths []string, onLog func(string)) (
 	return mux, nil
 }
 
-func runSend(targetPaths []string) error {
-	ip, err := getLocalIP()
+func RunSend(targetPaths []string) error {
+	ip, err := GetLocalIP()
 	if err != nil {
 		return err
 	}
@@ -184,10 +184,10 @@ func runSend(targetPaths []string) error {
 		return err
 	}
 	port := listener.Addr().(*net.TCPAddr).Port
-	token := generateToken(4)
+	token := GenerateToken(4)
 	pageURL := fmt.Sprintf("http://%s:%d/%s", ip, port, token)
 
-	mux, err := buildMultiSendMux(token, targetPaths, func(msg string) {
+	mux, err := BuildMultiSendMux(token, targetPaths, func(msg string) {
 		fmt.Println("\n" + msg)
 	})
 	if err != nil {
@@ -200,7 +200,7 @@ func runSend(targetPaths []string) error {
 	}
 	fmt.Printf("下载页面: %s\n", pageURL)
 	fmt.Println("请使用手机或同局域网设备扫描下方二维码（按 Ctrl+C 退出）：")
-	printQRCode(pageURL)
+	PrintQRCode(pageURL)
 
 	srv := &http.Server{Handler: mux}
 	if err := srv.Serve(listener); err != nil && err != http.ErrServerClosed {

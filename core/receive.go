@@ -1,4 +1,4 @@
-﻿package main
+package core
 
 import (
 _ "embed"
@@ -13,7 +13,7 @@ _ "embed"
 //go:embed index.html
 var uploadHTML []byte
 
-func buildReceiveMux(basePath string, saveDir string, onLog func(string)) *http.ServeMux {
+func BuildReceiveMux(basePath string, saveDir string, onLog func(string)) *http.ServeMux {
 mux := http.NewServeMux()
 
 mux.HandleFunc(basePath, func(w http.ResponseWriter, r *http.Request) {
@@ -81,12 +81,12 @@ _, _ = w.Write([]byte("OK"))
 return mux
 }
 
-func runReceive(saveDir string) error {
+func RunReceive(saveDir string) error {
 if err := os.MkdirAll(saveDir, 0755); err != nil {
 return fmt.Errorf("无法创建保存目录: %w", err)
 }
 
-ip, err := getLocalIP()
+ip, err := GetLocalIP()
 if err != nil {
 return err
 }
@@ -96,12 +96,12 @@ if err != nil {
 return err
 }
 port := listener.Addr().(*net.TCPAddr).Port
-token := generateToken(4)
+token := GenerateToken(4)
 
 basePath := "/" + token
 receiveURL := fmt.Sprintf("http://%s:%d%s", ip, port, basePath)
 
-mux := buildReceiveMux(basePath, saveDir, func(msg string) {
+mux := BuildReceiveMux(basePath, saveDir, func(msg string) {
 fmt.Println("\n" + msg)
 })
 
@@ -109,7 +109,7 @@ absSaveDir, _ := filepath.Abs(saveDir)
 fmt.Printf("文件将保存至: %s\n", absSaveDir)
 fmt.Printf("上传页面链接: %s\n", receiveURL)
 fmt.Println("请使用手机扫描下方二维码发送文件（按 Ctrl+C 退出）：")
-printQRCode(receiveURL)
+PrintQRCode(receiveURL)
 
 return http.Serve(listener, mux)
 }
