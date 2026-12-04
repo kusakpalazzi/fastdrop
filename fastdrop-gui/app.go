@@ -1,7 +1,6 @@
 package main
 
 import (
-	"github.com/kusakpalazzi/fastdrop/core"
 	"bytes"
 	"context"
 	"encoding/base64"
@@ -11,6 +10,8 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+
+	"github.com/kusakpalazzi/fastdrop/core"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 	"rsc.io/qr"
@@ -53,16 +54,35 @@ func (a *App) StopService() {
 }
 
 // 支持系统文件框一次多选多个文件
-func (a *App) SelectFiles() ([]string, error) {
-	return runtime.OpenMultipleFilesDialog(a.ctx, runtime.OpenDialogOptions{
-		Title: "选择要发送的文件（可多选）",
-		Filters: []runtime.FileFilter{
-			{
-				DisplayName: "所有文件 (*.*)",
-				Pattern:     "*.*",
-			},
-		},
+// SelectFiles 打开原生多选文件对话框（兼容 macOS 任意格式及无后缀文件）
+func (a *App) SelectFiles() ([]core.SendItem, error) {
+	paths, err := runtime.OpenMultipleFilesDialog(a.ctx, runtime.OpenDialogOptions{
+		Title:                "选择要发送的文件",
+		CanCreateDirectories: false,
+		ShowHiddenFiles:      true, // 允许在 macOS 对话框中选择 .env / .gitignore 等点开头文件
+		// 关键：在 macOS 下不要设置 Filters（包括 *.*），留空才能同时支持任意后缀与无后缀文件
 	})
+	if err != nil {
+		return nil, err
+	}
+	if len(paths) == 0 {
+		return nil, nil
+	}
+
+	var items []core.SendItem
+	for _, p := range paths {
+		info, err := os.Stat(p)
+		if err != nil {
+			continue
+		}
+		items = append(items, core.SendItem{
+			Name:  info.Name(),
+			Path:  p,
+			Size:  info.Size(),
+			IsDir: info.IsDir(),
+		})
+	}
+	return items, nil
 }
 
 func (a *App) SelectDirectory(title string) (string, error) {
